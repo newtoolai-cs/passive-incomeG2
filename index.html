@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TikTok Gift</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0a0a0f;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+  }
+
+  /* ===== SCREEN 1: Gift Selection ===== */
+  #screen-gifts {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 24px 16px 14px;
+    background: linear-gradient(180deg, #1a0a2e 0%, #0a0a0f 100%);
+  }
+
+  .header h1 {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #ff0050 0%, #00f2ea 50%, #ff0050 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 3s ease infinite;
+    line-height: 1.1;
+  }
+
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .header p {
+    font-size: 13px;
+    color: #9090a8;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .gifts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px 12px;
+    overflow: hidden;
+  }
+
+  .gift-card {
+    background: #16161f;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #252535;
+    transition: transform 0.2s;
+  }
+
+  .gift-card:active { transform: scale(0.97); }
+
+  .gift-card-image {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    padding: 12px;
+    background: radial-gradient(circle at center, #1e1e30 0%, #111118 100%);
+    display: block;
+  }
+
+  .gift-card-bottom {
+    padding: 8px 10px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gift-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .gift-name {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #e0e0ec;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+
+  .gift-coins {
+    font-size: 10px;
+    color: #7a7a90;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 2px;
+  }
+
+  .coin-icon {
+    width: 11px;
+    height: 11px;
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6px;
+    color: #996600;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .gift-count {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    padding: 0 7px;
+    background: #7c3aed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(124, 58, 237, 0.5);
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.25s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .gift-card.selected .gift-count {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .gift-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0 10px 10px;
+  }
+
+  .gift-btn {
+    width: 36px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, transform 0.15s;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .gift-btn:active { transform: scale(0.9); }
+
+  .gift-btn-minus {
+    background: #2a2a3d;
+    border-radius: 8px 0 0 8px;
+    color: #888;
+  }
+
+  .gift-btn-minus:hover { background: #3a3a50; color: #fff; }
+
+  .gift-btn-plus {
+    background: #ff5722;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .gift-btn-plus:hover { background: #ff6d3a; }
+
+  .gift-qty-display {
+    width: 32px;
+    height: 32px;
+    background: #1a1a28;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    border-top: 1px solid #2a2a3d;
+    border-bottom: 1px solid #2a2a3d;
+  }
+
+  .gift-card.selected .gift-qty-display { color: #fff; }
+  .gift-card.selected .gift-btn-minus { color: #fff; background: #3a3a50; }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 14px 16px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(10,10,15,0) 0%, #0a0a0f 40%);
+    z-index: 100;
+  }
+
+  .get-gifts-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #ff5722, #ff6d3a);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 24px rgba(255, 87, 34, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .get-gifts-btn:active {
+    transform: scale(0.98);
+    box-shadow: 0 2px 12px rgba(255, 87, 34, 0.3);
+  }
+
+  /* ===== SCREEN 2: Enter Name Modal ===== */
+  #screen-name {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  #screen-name.active { display: flex; }
+
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .modal-card {
+    position: relative;
+    background: #1c1c2e;
+    border-radius: 22px;
+    padding: 36px 24px 28px;
+    width: 100%;
+    max-width: 370px;
+    border: 1px solid #2e2e48;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    animation: modalSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes modalSlideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-card h2 {
+    font-size: 24px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 22px;
+    color: #fff;
+  }
+
+  .modal-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #9898b0;
+    margin-bottom: 8px;
+  }
+
+  .modal-card input[type="text"] {
+    width: 100%;
+    padding: 14px 16px;
+    background: #111118;
+    border: 2px solid #333355;
+    border-radius: 12px;
+    font-size: 16px;
+    color: #fff;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .modal-card input[type="text"]:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+  }
+
+  .modal-card input[type="text"]::placeholder { color: #555568; }
+
+  .submit-btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #7c3aed, #9333ea);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 18px rgba(124, 58, 237, 0.35);
+    transition: transform 0.2s;
+  }
+
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+  .cancel-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    background: transparent;
+    color: #777;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.2s;
+  }
+
+  .cancel-btn:hover { color: #bbb; }
+
+  /* ===== SCREEN 3: Success ===== */
+  #screen-success {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #0a0a0f;
+    padding: 24px;
+  }
+
+  #screen-success.active { display: flex; }
+
+  .success-content {
+    text-align: center;
+    animation: successPop 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 2;
+    position: relative;
+  }
+
+  @keyframes successPop {
+    from { transform: scale(0.6); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-check {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 22px;
+    box-shadow: 0 0 48px rgba(22, 163, 74, 0.35);
+  }
+
+  .success-check svg {
+    width: 44px;
+    height: 44px;
+    stroke: #fff;
+    stroke-width: 3.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .success-check svg path {
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: checkDraw 0.6s 0.3s forwards;
+  }
+
+  @keyframes checkDraw { to { stroke-dashoffset: 0; } }
+
+  .success-content h2 {
+    font-size: 34px;
+    font-weight: 800;
+    color: #22c55e;
+    margin-bottom: 8px;
+  }
+
+  .success-content p {
+    font-size: 15px;
+    color: #9898b0;
+    margin-bottom: 32px;
+  }
+
+  .awesome-btn {
+    display: inline-block;
+    padding: 15px 56px;
+    background: linear-gradient(135deg, #ff5722, #ff6d3a);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 24px rgba(255, 87, 34, 0.4);
+    transition: transform 0.2s;
+  }
+
+  .awesome-btn:active { transform: scale(0.98); }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg) scale(0.6); opacity: 0; }
+  }
+
+  /* Loading dots */
+  .loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+  .loading-dots span {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #fff;
+    border-radius: 50%;
+    animation: dotPulse 0.6s infinite alternate;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotPulse {
+    from { opacity: 0.3; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1.2); }
+  }
+
+  ::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<!-- ===== SCREEN 1: Gift Selection ===== -->
+<div id="screen-gifts">
+  <div class="header">
+    <h1>TIKTOK GIFT</h1>
+    <p>Your Premium Gift Collection</p>
+  </div>
+
+  <div class="gifts-grid" id="giftsGrid"></div>
+
+  <div class="bottom-bar">
+    <button class="get-gifts-btn" id="getGiftsBtn">Get Gifts</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: Enter Name ===== -->
+<div id="screen-name">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-card">
+    <h2>Enter Your Name</h2>
+    <label for="usernameInput">Your TikTok Username:</label>
+    <input type="text" id="usernameInput" placeholder="e.g. @spookygifter" autocomplete="off" spellcheck="false">
+    <button class="submit-btn" id="submitBtn">Submit</button>
+    <button class="cancel-btn" id="cancelBtn">Cancel</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: Success ===== -->
+<div id="screen-success">
+  <div class="confetti-container" id="confettiContainer"></div>
+  <div class="success-content">
+    <div class="success-check">
+      <svg viewBox="0 0 40 40"><path d="M10 20 L18 28 L30 12"/></svg>
+    </div>
+    <h2>Success!</h2>
+    <p>Check your TikTok account</p>
+    <button class="awesome-btn" id="awesomeBtn">Awesome!</button>
+  </div>
+</div>
+
+<script>
+  // ===== Gift Data (Most Expensive TikTok Gifts) =====
+  const gifts = [
+    { name: "TikTok Universe", coins: 44999, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp" },
+    { name: "Julius Champion", coins: 43999, img: "https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/78260c7f1dac82bd979279b5e04bffeb.png~tplv-obj.webp" },
+    { name: "Pegasus", coins: 42999, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp" },
+    { name: "Fire Phoenix", coins: 41999, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp" },
+    { name: "TikTok Stars", coins: 39999, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b1667c891ed39fd68ba7252fff7a1e7c~tplv-obj.webp" },
+    { name: "Thunder Falcon", coins: 39999, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/26f3fbcda383e6093a19b8e7351a164c~tplv-obj.webp" },
+    { name: "TikTok Universe+", coins: 34999, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b13105782e8bf8fbefaa83b7af413cee~tplv-obj.webp" },
+    { name: "Zeus", coins: 34000, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/01793f9afe15f5037a9dc10435c37c85.png~tplv-obj.webp" },
+    { name: "Leon and Lion", coins: 34000, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a291aedacf27d22c3fd2d83575d2bee9~tplv-obj.webp" },
+    { name: "Castle Fantasy", coins: 20000, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8173e9b07875cca37caa5219e4903a40~tplv-obj.webp" },
+    { name: "Fly Love", coins: 19999, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a598ba4c7024f4d46c1268be4d82f901~tplv-obj.webp" },
+    { name: "Amusement Park", coins: 17000, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/12ecc01c2984c5d85bb508e80103a3cb.png~tplv-obj.webp" },
+    { name: "Rosa Nebula", coins: 15000, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f722088231103b66875dae33f13f8719.png~tplv-obj.webp" },
+    { name: "Leopard", coins: 15000, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/3d837cfcac70929abc0f45e4dc7cee04.png~tplv-obj.webp" },
+    { name: "Invincible Hammer", coins: 14999, img: "https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/52d8c2e23c1800e85ad621e431220724.png~tplv-obj.webp" },
+    { name: "Crystal Heart", coins: 14999, img: "https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/08095e18ae3da6ad5dcf23ce68eb1483.png~tplv-obj.webp" },
+    { name: "Red Lightning", coins: 12000, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp" },
+    { name: "Interstellar", coins: 10000, img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8520d47b59c202a4534c1560a355ae06~tplv-obj.webp" },
+  ];
+
+  // ===== Render Gift Grid =====
+  const grid = document.getElementById('giftsGrid');
+  gifts.forEach((gift, i) => {
+    const card = document.createElement('div');
+    card.className = 'gift-card';
+    card.dataset.index = i;
+    card.dataset.qty = '0';
+    card.innerHTML = `
+      <span class="gift-count">0</span>
+      <img class="gift-card-image" src="${gift.img}" alt="${gift.name}" loading="lazy">
+      <div class="gift-card-bottom">
+        <div class="gift-info">
+          <div class="gift-name">${gift.name}</div>
+          <div class="gift-coins"><span class="coin-icon">$</span> ${gift.coins.toLocaleString()}</div>
+        </div>
+      </div>
+      <div class="gift-controls">
+        <button class="gift-btn gift-btn-minus" data-action="minus">−</button>
+        <div class="gift-qty-display">0</div>
+        <button class="gift-btn gift-btn-plus" data-action="plus">+</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // ===== +/- Controls =====
+  grid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.gift-btn');
+    if (!btn) return;
+    const card = btn.closest('.gift-card');
+    let qty = parseInt(card.dataset.qty);
+
+    if (btn.dataset.action === 'plus') {
+      qty++;
+    } else if (btn.dataset.action === 'minus' && qty > 0) {
+      qty--;
+    }
+
+    card.dataset.qty = qty;
+    card.querySelector('.gift-count').textContent = qty;
+    card.querySelector('.gift-qty-display').textContent = qty;
+
+    if (qty > 0) {
+      card.classList.add('selected');
+    } else {
+      card.classList.remove('selected');
+    }
+  });
+
+  // ===== Navigation =====
+  const screenGifts = document.getElementById('screen-gifts');
+  const screenName = document.getElementById('screen-name');
+  const screenSuccess = document.getElementById('screen-success');
+  const usernameInput = document.getElementById('usernameInput');
+
+  // Get Gifts → show name modal
+  document.getElementById('getGiftsBtn').addEventListener('click', () => {
+    screenName.classList.add('active');
+    setTimeout(() => usernameInput.focus(), 400);
+  });
+
+  // Cancel → close modal
+  document.getElementById('cancelBtn').addEventListener('click', () => {
+    screenName.classList.remove('active');
+  });
+
+  document.getElementById('modalBackdrop').addEventListener('click', () => {
+    screenName.classList.remove('active');
+  });
+
+  // Submit → success
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    if (!usernameInput.value.trim()) {
+      usernameInput.style.borderColor = '#ef4444';
+      usernameInput.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.15)';
+      usernameInput.setAttribute('placeholder', 'Please enter a username');
+      setTimeout(() => {
+        usernameInput.style.borderColor = '#333355';
+        usernameInput.style.boxShadow = '';
+        usernameInput.setAttribute('placeholder', 'e.g. @spookygifter');
+      }, 1800);
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      screenName.classList.remove('active');
+      screenGifts.style.display = 'none';
+      screenSuccess.classList.add('active');
+      spawnConfetti();
+      btn.innerHTML = 'Submit';
+      btn.disabled = false;
+    }, 1500);
+  });
+
+  // Enter key
+  usernameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('submitBtn').click();
+  });
+
+  // Awesome → reset
+  document.getElementById('awesomeBtn').addEventListener('click', () => {
+    screenSuccess.classList.remove('active');
+    screenGifts.style.display = 'flex';
+    usernameInput.value = '';
+  });
+
+  // ===== Confetti =====
+  function spawnConfetti() {
+    const container = document.getElementById('confettiContainer');
+    container.innerHTML = '';
+    const colors = ['#ff0050', '#00f2ea', '#ffd700', '#ff5722', '#7c3aed', '#22c55e', '#ec4899', '#3b82f6', '#f59e0b', '#fff', '#ff6b6b', '#48dbfb'];
+
+    for (let i = 0; i < 140; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = 5 + Math.random() * 12;
+      const left = Math.random() * 100;
+      const delay = Math.random() * 2.5;
+      const duration = 2.5 + Math.random() * 2.5;
+      const isSquare = Math.random() > 0.4;
+
+      piece.style.cssText = `
+        left: ${left}%;
+        width: ${size}px;
+        height: ${isSquare ? size : size * 0.5}px;
+        background: ${color};
+        border-radius: ${isSquare ? '2px' : '1px'};
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+      `;
+      container.appendChild(piece);
+    }
+    setTimeout(() => { container.innerHTML = ''; }, 6000);
+  }
+</script>
+</body>
+</html>
